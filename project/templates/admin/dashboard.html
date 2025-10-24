@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - NGO Connect{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-slate-50 pt-24 pb-12">
+  <div class="container mx-auto px-6">
+    <div class="border-0 shadow-lg rounded-xl bg-white p-6 mb-8">
+      <h1 class="text-3xl text-[#1F2B5B]">Admin Dashboard</h1>
+      <p class="text-gray-600">Overview of platform activity and quick links.</p>
+    </div>
+
+    <div class="grid md:grid-cols-4 gap-6 mb-8">
+      <div class="border-0 shadow rounded-xl bg-white p-6 text-center">
+        <div class="text-3xl text-[#1F2B5B] mb-1">{{ total_users or 0 }}</div>
+        <div class="text-gray-600">Users</div>
+      </div>
+      <div class="border-0 shadow rounded-xl bg-white p-6 text-center">
+        <div class="text-3xl text-[#1F2B5B] mb-1">{{ total_ngos or 0 }}</div>
+        <div class="text-gray-600">NGOs</div>
+      </div>
+      <div class="border-0 shadow rounded-xl bg-white p-6 text-center">
+        <div class="text-3xl text-[#1F2B5B] mb-1">{{ total_events or 0 }}</div>
+        <div class="text-gray-600">Events</div>
+      </div>
+      <div class="border-0 shadow rounded-xl bg-white p-6 text-center">
+        <div class="text-3xl text-[#1F2B5B] mb-1">₹{{ '%.0f'|format(total_donations_inr or 0) }}</div>
+        <div class="text-gray-600">Donations (INR)</div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="border-0 shadow-lg rounded-xl bg-white overflow-hidden">
+        <div class="p-6 border-b"><h3 class="text-xl text-[#1F2B5B]">Recent Users</h3></div>
+        <div class="p-0">
+          <table class="table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody>
+              {% for u in recent_users or [] %}
+                <tr>
+                  <td>{{ u.first_name }} {{ u.last_name }}</td>
+                  <td>{{ u.email }}</td>
+                  <td>{{ u.role }}</td>
+                  <td>{{ (u.created_at.strftime('%Y-%m-%d') if u.created_at else '') }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="muted">No recent users</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="border-0 shadow-lg rounded-xl bg-white overflow-hidden">
+        <div class="p-6 border-b"><h3 class="text-xl text-[#1F2B5B]">Recent Donations</h3></div>
+        <div class="p-0">
+          <table class="table">
+            <thead><tr><th>ID</th><th>NGO</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for d in recent_donations or [] %}
+                <tr>
+                  <td>{{ d.id }}</td>
+                  <td>{{ d.ngo_id }}</td>
+                  <td>₹{{ d.amount_inr or 0 }}</td>
+                  <td><span class="badge {{ 'badge-success' if d.status=='confirmed' else ('badge-warning' if d.status in ['pending','pending_verification'] else 'badge-danger') }}">{{ d.status }}</span></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="muted">No recent donations</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 mt-8">
+      <a href="{{ url_for('admin_donations') }}" class="border rounded-xl p-6 shadow hover:shadow-md transition bg-white text-center">
+        <div class="text-[#1F2B5B] text-lg mb-1">Manage Donations</div>
+        <div class="text-gray-600 text-sm">Review and update donation statuses</div>
+      </a>
+      <a href="#" class="border rounded-xl p-6 shadow hover:shadow-md transition bg-white text-center">
+        <div class="text-[#1F2B5B] text-lg mb-1">User Management</div>
+        <div class="text-gray-600 text-sm">Assign roles, deactivate users</div>
+      </a>
+      <a href="#" class="border rounded-xl p-6 shadow hover:shadow-md transition bg-white text-center">
+        <div class="text-[#1F2B5B] text-lg mb-1">Events</div>
+        <div class="text-gray-600 text-sm">Oversee platform events</div>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
